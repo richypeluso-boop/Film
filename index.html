@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0f10">
+<title>Streaming Hub</title>
+<style>
+:root{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;background:#0f0f10;color:#fff;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.wrap{width:min(100%,580px)}
+.card{
+  background:#1c1c1e;border:1px solid #2c2c2e;border-radius:24px;
+  padding:28px;box-shadow:0 24px 70px rgba(0,0,0,.45);
+}
+h1{margin:0 0 8px;font-size:31px}
+p{margin:0 0 18px;color:#c7c7cc;line-height:1.5}
+.status{background:#2c2c2e;border-radius:14px;padding:14px 16px;margin:18px 0}
+.btn{
+  display:block;width:100%;padding:16px 18px;border-radius:14px;
+  text-decoration:none;text-align:center;font-weight:800;font-size:17px;
+  margin-top:12px;border:0;cursor:pointer;
+}
+.primary{background:#fff;color:#111}
+.secondary{background:#2c2c2e;color:#fff}
+.tertiary{background:#252527;color:#fff}
+select{
+  width:100%;padding:14px;border-radius:12px;background:#2c2c2e;color:#fff;
+  border:1px solid #3a3a3c;font-size:16px;margin-top:8px;
+}
+label{display:block;margin-top:18px;font-weight:700}
+.note{font-size:13px;color:#8e8e93;margin-top:18px;line-height:1.4}
+footer{text-align:center;color:#8e8e93;font-size:13px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="card">
+    <h1>Streaming Hub</h1>
+    <p>Apri il sito nel browser che preferisci e installa il blocco contenuti compatibile.</p>
+
+    <div class="status" id="status">Rilevamento dispositivo…</div>
+
+    <label for="browser">Browser da usare</label>
+    <select id="browser">
+      <option value="default">Browser predefinito</option>
+      <option value="safari">Safari</option>
+      <option value="chrome">Chrome</option>
+      <option value="edge">Edge</option>
+      <option value="firefox">Firefox</option>
+      <option value="aloha">Aloha</option>
+    </select>
+
+    <button class="btn primary" id="openSite">▶ Apri Streaming Community</button>
+    <a class="btn secondary" id="ublock" target="_blank" rel="noopener noreferrer">🛡 Installa uBlock</a>
+    <button class="btn tertiary" id="reset">Cambia browser salvato</button>
+
+    <div class="note">
+      Il browser o il sistema operativo può richiedere conferma prima di aprire un'app o installare un'estensione.
+    </div>
+  </main>
+
+  <footer>Made by Richy</footer>
+</div>
+
+<script>
+const SITE = "https://streamingcommunityz.miami/";
+const STORE = {
+  chrome: "https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh",
+  edge: "https://microsoftedge.microsoft.com/addons/detail/ublock-origin-lite/cimighlppcgcoapaliogpjjdehbnofhn",
+  firefox: "https://addons.mozilla.org/firefox/addon/ublock-origin/",
+  apple: "https://apps.apple.com/it/app/ublock-origin-lite/id6745342698",
+  official: "https://github.com/uBlockOrigin/uBOL-home"
+};
+
+const ua = navigator.userAgent || "";
+const platform = navigator.platform || "";
+const isIOS = /iPad|iPhone|iPod/.test(ua) || (platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/i.test(ua);
+const isMac = /Macintosh|Mac OS X/i.test(ua) && !isIOS;
+const isEdge = /Edg|EdgiOS|EdgA/i.test(ua);
+const isFirefox = /Firefox|FxiOS/i.test(ua);
+const isChrome = /Chrome|CriOS/i.test(ua) && !isEdge;
+
+const browserSelect = document.getElementById("browser");
+const saved = localStorage.getItem("richy_browser");
+if (saved) browserSelect.value = saved;
+
+browserSelect.addEventListener("change", () => {
+  localStorage.setItem("richy_browser", browserSelect.value);
+});
+
+function detectLabel(){
+  if(isIOS) return "iPhone / iPad";
+  if(isAndroid) return "Android";
+  if(isMac) return "Mac";
+  if(/Windows/i.test(ua)) return "Windows";
+  if(/Linux/i.test(ua)) return "Linux";
+  return "Dispositivo non riconosciuto";
+}
+document.getElementById("status").textContent = "Rilevato: " + detectLabel();
+
+function updateUblock(){
+  const chosen = browserSelect.value;
+  const link = document.getElementById("ublock");
+
+  if (chosen === "chrome") {
+    link.href = STORE.chrome; link.textContent = "🛡 Installa uBlock Origin Lite per Chrome";
+  } else if (chosen === "edge") {
+    link.href = STORE.edge; link.textContent = "🛡 Installa uBlock Origin Lite per Edge";
+  } else if (chosen === "firefox") {
+    link.href = STORE.firefox; link.textContent = "🛡 Installa uBlock Origin per Firefox";
+  } else if (chosen === "safari") {
+    link.href = STORE.apple; link.textContent = "🛡 Installa uBlock Origin Lite per Safari";
+  } else if (chosen === "aloha") {
+    link.href = STORE.official; link.textContent = "🛡 Apri pagina ufficiale uBlock";
+  } else {
+    if (isIOS || isMac) { link.href=STORE.apple; link.textContent="🛡 Installa uBlock Origin Lite"; }
+    else if (isEdge) { link.href=STORE.edge; link.textContent="🛡 Installa uBlock Origin Lite"; }
+    else if (isFirefox) { link.href=STORE.firefox; link.textContent="🛡 Installa uBlock Origin"; }
+    else if (isChrome) { link.href=STORE.chrome; link.textContent="🛡 Installa uBlock Origin Lite"; }
+    else { link.href=STORE.official; link.textContent="🛡 Apri pagina ufficiale uBlock"; }
+  }
+}
+browserSelect.addEventListener("change", updateUblock);
+updateUblock();
+
+function openChosenBrowser(){
+  const chosen = browserSelect.value;
+  localStorage.setItem("richy_browser", chosen);
+
+  // Browser predefinito: soluzione universale.
+  if (chosen === "default") {
+    window.location.href = SITE;
+    return;
+  }
+
+  // Schemi applicazione: possono variare in base al sistema/versione.
+  let appUrl = null;
+
+  if (chosen === "chrome") {
+    appUrl = SITE.replace(/^https:/, "googlechromes:");
+  } else if (chosen === "firefox") {
+    appUrl = "firefox://open-url?url=" + encodeURIComponent(SITE);
+  } else if (chosen === "edge") {
+    appUrl = "microsoft-edge:" + SITE;
+  } else if (chosen === "safari") {
+    // iOS non espone un vero schema universale per forzare Safari da una pagina web.
+    window.location.href = SITE;
+    return;
+  } else if (chosen === "aloha") {
+    // Prova ad aprire Aloha; fallback al browser predefinito.
+    appUrl = "aloha://open?url=" + encodeURIComponent(SITE);
+  }
+
+  if (!appUrl) {
+    window.location.href = SITE;
+    return;
+  }
+
+  const start = Date.now();
+  window.location.href = appUrl;
+
+  setTimeout(() => {
+    if (Date.now() - start < 2200) window.location.href = SITE;
+  }, 1400);
+}
+
+document.getElementById("openSite").addEventListener("click", openChosenBrowser);
+
+document.getElementById("reset").addEventListener("click", () => {
+  localStorage.removeItem("richy_browser");
+  browserSelect.value = "default";
+  updateUblock();
+  alert("Browser salvato rimosso.");
+});
+</script>
+</body>
+</html>
